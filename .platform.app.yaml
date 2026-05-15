@@ -31,4 +31,4 @@ mounts:
     source: local
     source_path: media
 
-disk: 1024
+disk: 512
