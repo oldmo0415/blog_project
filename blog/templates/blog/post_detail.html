@@ -1,0 +1,107 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<article class="post-detail">
+    <div class="post-detail-header">
+        <div class="post-detail-author">
+            {% if post.author.profile.avatar %}
+            <img src="{{ post.author.profile.avatar.url }}" alt="avatar" class="avatar-medium">
+            {% else %}
+            <span class="avatar-medium avatar-placeholder">{{ post.author.username|first|upper }}</span>
+            {% endif %}
+            <div class="author-info">
+                <span class="author-name">{{ post.author.username }}</span>
+                <time>{{ post.created_at|date:"Y年m月d日 H:i" }}</time>
+            </div>
+        </div>
+        {% if post.author == user %}
+        <span class="badge badge-author">作者</span>
+        {% endif %}
+    </div>
+
+    <h1 class="post-detail-title">{{ post.title }}</h1>
+
+    {% if post.image %}
+    <div class="post-detail-image">
+        <img src="{{ post.image.url }}" alt="{{ post.title }}">
+    </div>
+    {% endif %}
+
+    <div class="post-detail-content">
+        {{ post.content|linebreaks }}
+    </div>
+
+    <div class="post-actions">
+        <button id="like-btn"
+                class="action-btn {% if user_has_liked %}liked{% endif %}"
+                onclick="toggleLike({{ post.pk }})">
+            {% if user_has_liked %}❤️ 已赞{% else %}🤍 点赞{% endif %}
+        </button>
+        <span id="like-count" class="action-count">{{ post.total_likes }}</span>
+
+        <span class="action-divider">|</span>
+
+        <span class="reaction-label">表情</span>
+        {% for code, display in emoji_choices %}
+        <button class="react-btn {% if user_reaction and user_reaction.emoji == code %}active{% endif %}"
+                data-emoji="{{ code }}"
+                onclick="addReaction({{ post.pk }}, '{{ code }}')">
+            {{ display }}
+            <span class="react-count">
+                {% for e, c in reaction_counts.items %}
+                {% if e == code %}{{ c }}{% endif %}
+                {% endfor %}
+            </span>
+        </button>
+        {% endfor %}
+    </div>
+</article>
+
+<section class="comments-section">
+    <h3>💬 评论 ({{ comments|length }})</h3>
+
+    {% if user.is_authenticated %}
+    <form method="post" class="comment-form">
+        {% csrf_token %}
+        <input type="hidden" name="comment_submit" value="1">
+        <div class="comment-input-row">
+            {{ comment_form.content }}
+            <button type="submit" class="btn btn-primary comment-submit-btn">发表</button>
+        </div>
+    </form>
+    {% else %}
+    <p class="comment-login-hint">请先<a href="{% url 'login' %}">登录</a>后再评论</p>
+    {% endif %}
+
+    {% if comments %}
+    <div class="comments-list">
+        {% for comment in comments %}
+        <div class="comment">
+            <div class="comment-avatar">
+                {% if comment.user.profile.avatar %}
+                <img src="{{ comment.user.profile.avatar.url }}" alt="avatar" class="avatar-small">
+                {% else %}
+                <span class="avatar-small avatar-placeholder">{{ comment.user.username|first|upper }}</span>
+                {% endif %}
+            </div>
+            <div class="comment-body">
+                <div class="comment-header">
+                    <span class="comment-author">{{ comment.user.username }}</span>
+                    <span class="comment-time">{{ comment.created_at|date:"Y-m-d H:i" }}</span>
+                </div>
+                <p class="comment-content">{{ comment.content }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="no-comments">暂无评论，来抢沙发吧~</p>
+    {% endif %}
+</section>
+
+<div class="back-link">
+    <a href="{% url 'post_list' %}">← 返回首页</a>
+</div>
+{% endblock %}

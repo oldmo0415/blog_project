@@ -1,0 +1,34 @@
+name: blog
+type: python:3.13
+
+dependencies:
+  python3:
+    pipenv: false
+
+hooks:
+  build: |
+    set -e
+    pip install -r requirements_remote.txt
+    python manage.py collectstatic --noinput
+
+web:
+  commands:
+    start: "gunicorn blog_project.wsgi --workers 4 --bind 0.0.0.0:$PORT --log-file -"
+  locations:
+    "/":
+      passthru: true
+    "/static":
+      root: "static"
+      allow: true
+      expires: 1h
+    "/media":
+      root: "media"
+      allow: true
+      expires: 1h
+
+mounts:
+  'media':
+    source: local
+    source_path: media
+
+disk: 1024

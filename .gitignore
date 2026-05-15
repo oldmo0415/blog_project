@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.sqlite3
+db.sqlite3
+media/avatars/*
+media/post_images/*
+!media/avatars/.gitkeep
+!media/post_images/.gitkeep
+static/
+.env
+*.log

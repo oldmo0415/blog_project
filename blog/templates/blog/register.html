@@ -1,0 +1,26 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}注册{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <div class="auth-header">
+        <h2>📝 创建账号</h2>
+        <p>加入我们，开始你的博客之旅</p>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div class="form-error">{{ field.errors|striptags }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">注册</button>
+    </form>
+    <p class="form-footer">已有账号？<a href="{% url 'login' %}">立即登录</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}个人中心{% endblock %}
+
+{% block content %}
+<div class="profile-card">
+    <div class="profile-header">
+        <div class="avatar-upload-area">
+            {% if user.profile.avatar %}
+            <img src="{{ user.profile.avatar.url }}" alt="avatar" class="avatar-xlarge">
+            {% else %}
+            <span class="avatar-xlarge avatar-placeholder">{{ user.username|first|upper }}</span>
+            {% endif %}
+        </div>
+        <h2>{{ user.username }}</h2>
+        <p class="profile-subtitle">{{ user.profile.bio|default:"这个人很懒，什么都没有写..." }}</p>
+    </div>
+
+    <div class="profile-stats">
+        <div class="stat-item">
+            <span class="stat-value">{{ user.posts.count }}</span>
+            <span class="stat-label">文章</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value">{{ user.comments.count }}</span>
+            <span class="stat-label">评论</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value">{{ user.liked_posts.count }}</span>
+            <span class="stat-label">获赞</span>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="profile-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>更换头像</label>
+            {{ form.avatar }}
+        </div>
+        <div class="form-group">
+            <label>个人简介</label>
+            {{ form.bio }}
+        </div>
+        <button type="submit" class="btn btn-primary">保存修改</button>
+    </form>
+</div>
+{% endblock %}
